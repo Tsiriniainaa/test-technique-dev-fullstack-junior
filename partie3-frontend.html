@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau des Tâches</title>
+</head>
+<body>
+    <h1>Liste des Tâches</h1>
+    <label for="searchName">Rechercher par nom de tâche :</label>
+    <input type="text" id="searchName" placeholder="Nom de la tâche...">
+    <label for="filterProject">Filtrer par projet :</label>
+    <select id="filterProject">
+        <option value="">Tous les projets</option>
+    </select>
+    <table id="tasksTable">
+        <thead>
+            <tr>
+                <th>Nom de la tâche</th>
+                <th>Projet</th>
+                <th>Priorité</th>
+                <th>Raison du blocage</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+    <script>
+        const tasks = [
+            {
+                "name": "Configurer le serveur",
+                "project": "Implémentation Client A",
+                "priority": 1,
+                "block_reason": "En attente des accès"
+            },
+            {
+                "name": "Rédiger la documentation",
+                "project": "Projet interne",
+                "priority": 3,
+                "block_reason": "Manque d'informations"
+            },
+            {
+                "name": "Mettre à jour le schéma de données",
+                "project": "Implémentation Client B",
+                "priority": 2,
+                "block_reason": "Décision métier en attente"
+            }
+        ];
+
+        const tableBody = document.querySelector("#tasksTable tbody");
+        const searchInput = document.getElementById("searchName");
+        const projectSelect = document.getElementById("filterProject");
+
+        function displayTasks(filterName = "", filterProject = "") {
+            tableBody.innerHTML = "";
+            const filtered = tasks.filter(task => {
+                const matchesName = task.name.toLowerCase().includes(filterName.toLowerCase());
+                const matchesProject = filterProject ? task.project === filterProject : true;
+                return matchesName && matchesProject;
+            });
+
+            filtered.forEach(task => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${task.name}</td>
+                    <td>${task.project}</td>
+                    <td>${task.priority}</td>
+                    <td>${task.block_reason}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function populateProjects() {
+            const projects = [...new Set(tasks.map(task => task.project))];
+            projects.forEach(proj => {
+                const option = document.createElement("option");
+                option.value = proj;
+                option.textContent = proj;
+                projectSelect.appendChild(option);
+            });
+        }
+
+        searchInput.addEventListener("input", () => {
+            displayTasks(searchInput.value, projectSelect.value);
+        });
+
+        projectSelect.addEventListener("change", () => {
+            displayTasks(searchInput.value, projectSelect.value);
+        });
+
+        populateProjects();
+        displayTasks();
+    </script>
+</body>
+</html>
